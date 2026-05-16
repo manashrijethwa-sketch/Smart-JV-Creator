@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { usePredictJournalVouchers, useBulkCreateJournalVouchers, BankStatementRow, PredictedJVEntry } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
-import { Upload, FileSpreadsheet, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Save } from "lucide-react";
+import { Upload, FileSpreadsheet, Sparkles, CheckCircle2, ChevronRight, AlertCircle, Save, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";

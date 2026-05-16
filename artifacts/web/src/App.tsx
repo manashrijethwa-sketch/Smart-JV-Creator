@@ -11,6 +11,7 @@ import Transactions from "@/pages/transactions";
 import JournalVouchers from "@/pages/journal-vouchers";
 import AIJVGenerator from "@/pages/ai-jv-generator";
 import MaintenanceDue from "@/pages/maintenance-due";
+import ImportWorkflow from "@/pages/import-workflow";
 import Layout from "@/components/layout";
 import { Loader2 } from "lucide-react";
 
@@ -76,6 +77,7 @@ function Router() {
         <Route path="/journal-vouchers" component={JournalVouchers} />
         <Route path="/ai-jv-generator" component={AIJVGenerator} />
         <Route path="/maintenance-due" component={MaintenanceDue} />
+        <Route path="/import-workflow" component={ImportWorkflow} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

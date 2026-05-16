@@ -6,6 +6,7 @@ import transactionsRouter from "./transactions";
 import journalVouchersRouter from "./journal-vouchers";
 import dashboardRouter from "./dashboard";
 import uploadRouter from "./upload";
+import importWorkflowRouter from "./import-workflow";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(transactionsRouter);
 router.use(journalVouchersRouter);
 router.use(dashboardRouter);
 router.use(uploadRouter);
+router.use(importWorkflowRouter);
 
 export default router;

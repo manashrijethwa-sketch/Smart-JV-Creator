@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useGetMe, useLogout } from "@workspace/api-client-react";
-import { BookOpen, LayoutDashboard, Users, ReceiptIndianRupee, FileSpreadsheet, Sparkles, LogOut, Menu, AlertCircle } from "lucide-react";
+import { BookOpen, LayoutDashboard, Users, ReceiptIndianRupee, FileSpreadsheet, Sparkles, LogOut, Menu, AlertCircle, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -41,6 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     { title: "Journal Vouchers", href: "/journal-vouchers", icon: FileSpreadsheet },
     { title: "AI JV Generator", href: "/ai-jv-generator", icon: Sparkles, badge: "New" },
     { title: "Maintenance Due", href: "/maintenance-due", icon: AlertCircle },
+    { title: "Import Workflow", href: "/import-workflow", icon: ArrowRightLeft, badge: "New" },
   ];
 
   return (
