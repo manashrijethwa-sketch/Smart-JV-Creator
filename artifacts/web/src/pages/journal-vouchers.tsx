@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as XLSX from "xlsx";
 import { 
   useListJournalVouchers, 
   useCreateJournalVoucher, 
@@ -11,7 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Search, MoreHorizontal, Edit, Trash2 } from "lucide-react";
+import { Plus, Search, MoreHorizontal, Edit, Trash2, Download } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -148,6 +149,39 @@ export default function JournalVouchers() {
     }
   };
 
+  const handleExport = () => {
+    const rows = (filteredJVs.length > 0 ? filteredJVs : jvs ?? []).map((jv) => ({
+      Date: formatDate(jv.date),
+      "Voucher No": jv.voucherNo,
+      "Debit Account": jv.debitAccount,
+      "Credit Account": jv.creditAccount,
+      Narration: jv.narration,
+      "Amount (INR)": jv.amount,
+      "Source Narration": jv.sourceNarration ?? "",
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+
+    // Column widths
+    worksheet["!cols"] = [
+      { wch: 12 },
+      { wch: 18 },
+      { wch: 28 },
+      { wch: 28 },
+      { wch: 40 },
+      { wch: 16 },
+      { wch: 44 },
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Journal Vouchers");
+
+    const filename = `journal_vouchers_${format(new Date(), "yyyy-MM-dd")}.xlsx`;
+    XLSX.writeFile(workbook, filename);
+
+    toast({ title: `Exported ${rows.length} voucher${rows.length !== 1 ? "s" : ""} to ${filename}` });
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -155,10 +189,21 @@ export default function JournalVouchers() {
           <h1 className="text-3xl font-serif font-bold text-foreground">Journal Vouchers</h1>
           <p className="text-muted-foreground mt-1">Manage complex accounting entries and transfers.</p>
         </div>
-        <Button onClick={handleOpenCreate} className="shrink-0 font-medium">
-          <Plus className="w-4 h-4 mr-2" />
-          New Voucher
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={handleExport}
+            variant="outline"
+            className="shrink-0 font-medium"
+            disabled={isLoading || (jvs ?? []).length === 0}
+          >
+            <Download className="w-4 h-4 mr-2" />
+            Export Excel
+          </Button>
+          <Button onClick={handleOpenCreate} className="shrink-0 font-medium">
+            <Plus className="w-4 h-4 mr-2" />
+            New Voucher
+          </Button>
+        </div>
       </div>
 
       <Card className="shadow-sm border-border/60">
