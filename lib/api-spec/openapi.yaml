@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Passbook ACE - Housing Society Accounting API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: members
+    description: Member management
+  - name: transactions
+    description: Transaction management
+  - name: journal-vouchers
+    description: Journal voucher management
 paths:
   /healthz:
     get:
@@ -24,6 +32,360 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List all members
+      responses:
+        "200":
+          description: List of members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Member"
+    post:
+      operationId: createMember
+      tags: [members]
+      summary: Create a member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberInput"
+      responses:
+        "201":
+          description: Created member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      summary: Get a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateMember
+      tags: [members]
+      summary: Update a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MemberUpdate"
+      responses:
+        "200":
+          description: Updated member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Member"
+    delete:
+      operationId: deleteMember
+      tags: [members]
+      summary: Delete a member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions
+      parameters:
+        - name: memberId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [health]
+      summary: Dashboard summary stats
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /journal-vouchers:
+    get:
+      operationId: listJournalVouchers
+      tags: [journal-vouchers]
+      summary: List journal vouchers
+      responses:
+        "200":
+          description: List of journal vouchers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalVoucher"
+    post:
+      operationId: createJournalVoucher
+      tags: [journal-vouchers]
+      summary: Create a journal voucher
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalVoucherInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalVoucher"
+
+  /journal-vouchers/bulk:
+    post:
+      operationId: bulkCreateJournalVouchers
+      tags: [journal-vouchers]
+      summary: Bulk create journal vouchers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkJournalVoucherInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JournalVoucher"
+
+  /journal-vouchers/{id}:
+    get:
+      operationId: getJournalVoucher
+      tags: [journal-vouchers]
+      summary: Get a journal voucher
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Journal voucher
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalVoucher"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateJournalVoucher
+      tags: [journal-vouchers]
+      summary: Update a journal voucher
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalVoucherUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalVoucher"
+    delete:
+      operationId: deleteJournalVoucher
+      tags: [journal-vouchers]
+      summary: Delete a journal voucher
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /journal-vouchers/predict:
+    post:
+      operationId: predictJournalVouchers
+      tags: [journal-vouchers]
+      summary: Predict JV entries from bank statement rows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictJVInput"
+      responses:
+        "200":
+          description: Predicted JV entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PredictedJVEntry"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +396,245 @@ components:
       required:
         - status
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthUser:
+      type: object
+      required: [id, username, name, role]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+
+    Member:
+      type: object
+      required: [id, name, flatNo, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        flatNo:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        maintenanceAmount:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    MemberInput:
+      type: object
+      required: [name, flatNo]
+      properties:
+        name:
+          type: string
+        flatNo:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        maintenanceAmount:
+          type: number
+
+    MemberUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        flatNo:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        maintenanceAmount:
+          type: number
+
+    Transaction:
+      type: object
+      required: [id, date, description, amount, type, createdAt]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [credit, debit]
+        memberId:
+          type: ["integer", "null"]
+        memberName:
+          type: ["string", "null"]
+        flatNo:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TransactionInput:
+      type: object
+      required: [date, description, amount, type]
+      properties:
+        date:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+          enum: [credit, debit]
+        memberId:
+          type: integer
+
+    DashboardSummary:
+      type: object
+      required: [totalMembers, totalCredits, totalDebits, totalJVs, recentTransactions]
+      properties:
+        totalMembers:
+          type: integer
+        totalCredits:
+          type: number
+        totalDebits:
+          type: number
+        totalJVs:
+          type: integer
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+
+    JournalVoucher:
+      type: object
+      required: [id, date, voucherNo, debitAccount, creditAccount, narration, amount, createdAt]
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        voucherNo:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        narration:
+          type: string
+        amount:
+          type: number
+        sourceNarration:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    JournalVoucherInput:
+      type: object
+      required: [date, voucherNo, debitAccount, creditAccount, narration, amount]
+      properties:
+        date:
+          type: string
+        voucherNo:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        narration:
+          type: string
+        amount:
+          type: number
+        sourceNarration:
+          type: string
+
+    JournalVoucherUpdate:
+      type: object
+      properties:
+        date:
+          type: string
+        voucherNo:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        narration:
+          type: string
+        amount:
+          type: number
+
+    BulkJournalVoucherInput:
+      type: object
+      required: [vouchers]
+      properties:
+        vouchers:
+          type: array
+          items:
+            $ref: "#/components/schemas/JournalVoucherInput"
+
+    BankStatementRow:
+      type: object
+      required: [date, narration, amount]
+      properties:
+        date:
+          type: string
+        narration:
+          type: string
+        amount:
+          type: number
+        type:
+          type: string
+
+    PredictJVInput:
+      type: object
+      required: [rows]
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/BankStatementRow"
+
+    PredictedJVEntry:
+      type: object
+      required: [date, voucherNo, debitAccount, creditAccount, narration, amount, sourceNarration]
+      properties:
+        date:
+          type: string
+        voucherNo:
+          type: string
+        debitAccount:
+          type: string
+        creditAccount:
+          type: string
+        narration:
+          type: string
+        amount:
+          type: number
+        sourceNarration:
+          type: string

@@ -1,6 +1,6 @@
-# [Project name]
+# Passbook ACE
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A housing society accounting management tool for apartment complex administrators. Manage members, maintenance transactions, and journal vouchers — with an AI-powered JV generator from bank statements.
 
 ## Run & Operate
 
@@ -9,28 +9,42 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required env: `DATABASE_URL` — Postgres connection string, `SESSION_SECRET` — session signing key
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- API: Express 5 + express-session (session-based auth)
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite + shadcn/ui + wouter + TanStack Query
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth)
+- `lib/db/src/schema/` — DB schema files (users, members, transactions, journal-vouchers)
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/api-server/src/routes/upload.ts` — Excel bank statement upload (multer + xlsx)
+- `artifacts/web/src/pages/` — Frontend pages
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Session-based auth (express-session) with `credentials: 'include'` on all fetch calls
+- Custom fetch in `lib/api-client-react/src/custom-fetch.ts` includes credentials globally
+- Excel parsing is done server-side (multer + xlsx) at `/api/upload/bank-statement`
+- JV prediction uses keyword matching rules in `artifacts/api-server/src/routes/journal-vouchers.ts`
+- React Query configured to not retry on 401/403 so login page shows immediately
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Login** — session-based auth (admin / admin123)
+- **Dashboard** — summary stats and recent transactions
+- **Members** — manage apartment members (name, flat no, phone, email, maintenance amount)
+- **Transactions** — credit/debit ledger with member linkage
+- **Journal Vouchers** — full JV CRUD
+- **AI JV Generator** — upload Excel bank statement → auto-predict JV entries → edit → save to journal_vouchers table
 
 ## User preferences
 
@@ -38,7 +52,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Run codegen after any OpenAPI spec change: `pnpm --filter @workspace/api-spec run codegen`
+- `bcrypt` has native build issues; use `bcryptjs` (pure JS) instead
+- The `customFetch` sets `credentials: 'include'` globally — needed for session cookies through the Replit proxy
 
 ## Pointers
 
