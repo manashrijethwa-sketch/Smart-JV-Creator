@@ -215,6 +215,17 @@ export const GetDashboardSummaryResponse = zod.object({
 
 
 /**
+ * @summary Monthly credit/debit trends for the last 6 months
+ */
+export const GetDashboardMonthlyTrendsResponseItem = zod.object({
+  "month": zod.string().describe('Month label e.g. \'Jan 25\''),
+  "credits": zod.number(),
+  "debits": zod.number()
+})
+export const GetDashboardMonthlyTrendsResponse = zod.array(GetDashboardMonthlyTrendsResponseItem)
+
+
+/**
  * @summary List journal vouchers
  */
 export const ListJournalVouchersResponseItem = zod.object({

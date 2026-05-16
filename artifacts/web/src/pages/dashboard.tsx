@@ -1,12 +1,47 @@
-import { useGetDashboardSummary, Transaction } from "@workspace/api-client-react";
+import { useGetDashboardSummary, useGetDashboardMonthlyTrends, Transaction } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Users, ArrowUpRight, ArrowDownRight, FileSpreadsheet, Activity } from "lucide-react";
+import { Users, ArrowUpRight, ArrowDownRight, FileSpreadsheet, Activity, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+
+const formatYAxis = (value: number) => {
+  if (value >= 100000) return `₹${(value / 100000).toFixed(0)}L`;
+  if (value >= 1000) return `₹${(value / 1000).toFixed(0)}K`;
+  return `₹${value}`;
+};
+
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="bg-background border border-border rounded-lg shadow-lg p-3 text-sm">
+      <p className="font-semibold text-foreground mb-2">{label}</p>
+      {payload.map((p: any) => (
+        <div key={p.name} className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-sm" style={{ background: p.fill }} />
+          <span className="text-muted-foreground capitalize">{p.name}:</span>
+          <span className="font-medium text-foreground">
+            {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(p.value)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export default function Dashboard() {
   const { data: summary, isLoading } = useGetDashboardSummary();
+  const { data: trends, isLoading: trendsLoading } = useGetDashboardMonthlyTrends();
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -96,6 +131,51 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="shadow-sm border-border/60">
+        <CardHeader className="border-b border-border/40 bg-muted/20">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-primary" />
+            <CardTitle className="text-lg font-serif">Credit vs Debit — Last 6 Months</CardTitle>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-6 pb-4 px-4">
+          {trendsLoading ? (
+            <Skeleton className="h-56 w-full rounded-lg" />
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={trends ?? []} barCategoryGap="30%" barGap={4}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 12, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tickFormatter={formatYAxis}
+                  tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={52}
+                />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: "hsl(var(--muted))", radius: 4 }} />
+                <Legend
+                  iconType="square"
+                  iconSize={10}
+                  formatter={(value) => (
+                    <span style={{ fontSize: 12, color: "hsl(var(--muted-foreground))", textTransform: "capitalize" }}>
+                      {value}
+                    </span>
+                  )}
+                />
+                <Bar dataKey="credits" name="credits" fill="#16a34a" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="debits" name="debits" fill="#dc2626" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="shadow-sm border-border/60 col-span-4">
         <CardHeader className="border-b border-border/40 bg-muted/20">

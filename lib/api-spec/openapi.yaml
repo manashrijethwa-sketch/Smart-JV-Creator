@@ -255,6 +255,21 @@ paths:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
 
+  /dashboard/monthly-trends:
+    get:
+      operationId: getDashboardMonthlyTrends
+      tags: [health]
+      summary: Monthly credit/debit trends for the last 6 months
+      responses:
+        "200":
+          description: Monthly trends
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyTrend"
+
   /journal-vouchers:
     get:
       operationId: listJournalVouchers
@@ -619,6 +634,18 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BankStatementRow"
+
+    MonthlyTrend:
+      type: object
+      required: [month, credits, debits]
+      properties:
+        month:
+          type: string
+          description: "Month label e.g. 'Jan 25'"
+        credits:
+          type: number
+        debits:
+          type: number
 
     PredictedJVEntry:
       type: object

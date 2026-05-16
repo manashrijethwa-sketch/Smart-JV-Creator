@@ -20,6 +20,7 @@ export * from './member';
 export * from './memberInput';
 export * from './memberUpdate';
 export * from './messageResponse';
+export * from './monthlyTrend';
 export * from './predictedJVEntry';
 export * from './predictJVInput';
 export * from './transaction';

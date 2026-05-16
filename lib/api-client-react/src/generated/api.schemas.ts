@@ -148,6 +148,13 @@ export interface PredictJVInput {
   rows: BankStatementRow[];
 }
 
+export interface MonthlyTrend {
+  /** Month label e.g. 'Jan 25' */
+  month: string;
+  credits: number;
+  debits: number;
+}
+
 export interface PredictedJVEntry {
   date: string;
   voucherNo: string;

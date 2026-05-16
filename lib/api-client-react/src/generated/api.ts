@@ -33,6 +33,7 @@ import type {
   MemberInput,
   MemberUpdate,
   MessageResponse,
+  MonthlyTrend,
   PredictJVInput,
   PredictedJVEntry,
   Transaction,
@@ -1081,6 +1082,83 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetDashboardSummaryQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getGetDashboardMonthlyTrendsUrl = () => {
+
+
+
+
+  return `/api/dashboard/monthly-trends`
+}
+
+/**
+ * @summary Monthly credit/debit trends for the last 6 months
+ */
+export const getDashboardMonthlyTrends = async ( options?: RequestInit): Promise<MonthlyTrend[]> => {
+
+  return customFetch<MonthlyTrend[]>(getGetDashboardMonthlyTrendsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetDashboardMonthlyTrendsQueryKey = () => {
+    return [
+    `/api/dashboard/monthly-trends`
+    ] as const;
+    }
+
+
+export const getGetDashboardMonthlyTrendsQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardMonthlyTrends>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDashboardMonthlyTrends>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetDashboardMonthlyTrendsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDashboardMonthlyTrends>>> = ({ signal }) => getDashboardMonthlyTrends({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDashboardMonthlyTrends>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetDashboardMonthlyTrendsQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardMonthlyTrends>>>
+export type GetDashboardMonthlyTrendsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Monthly credit/debit trends for the last 6 months
+ */
+
+export function useGetDashboardMonthlyTrends<TData = Awaited<ReturnType<typeof getDashboardMonthlyTrends>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getDashboardMonthlyTrends>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetDashboardMonthlyTrendsQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 
