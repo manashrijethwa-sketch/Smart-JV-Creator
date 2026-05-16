@@ -148,6 +148,31 @@ export interface PredictJVInput {
   rows: BankStatementRow[];
 }
 
+export interface MaintenanceDueMember {
+  id: number;
+  name: string;
+  flatNo: string;
+  /** @nullable */
+  phone?: string | null;
+  /** @nullable */
+  email?: string | null;
+  maintenanceAmount: number;
+  paid: boolean;
+  amountPaid: number;
+  amountDue: number;
+}
+
+export interface MaintenanceDueReport {
+  month: string;
+  totalMembers: number;
+  paidCount: number;
+  dueCount: number;
+  totalExpected: number;
+  totalCollected: number;
+  totalDue: number;
+  members: MaintenanceDueMember[];
+}
+
 export interface MonthlyTrend {
   /** Month label e.g. 'Jan 25' */
   month: string;
@@ -164,6 +189,13 @@ export interface PredictedJVEntry {
   amount: number;
   sourceNarration: string;
 }
+
+export type GetMaintenanceDueParams = {
+/**
+ * Month in YYYY-MM format (defaults to current month)
+ */
+month?: string;
+};
 
 export type ListTransactionsParams = {
 memberId?: number;

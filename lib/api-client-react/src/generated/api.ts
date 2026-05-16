@@ -23,12 +23,14 @@ import type {
   AuthUser,
   BulkJournalVoucherInput,
   DashboardSummary,
+  GetMaintenanceDueParams,
   HealthStatus,
   JournalVoucher,
   JournalVoucherInput,
   JournalVoucherUpdate,
   ListTransactionsParams,
   LoginInput,
+  MaintenanceDueReport,
   Member,
   MemberInput,
   MemberUpdate,
@@ -495,6 +497,90 @@ export const useCreateMember = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getCreateMemberMutationOptions(options));
     }
+
+export const getGetMaintenanceDueUrl = (params?: GetMaintenanceDueParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/members/maintenance-due?${stringifiedParams}` : `/api/members/maintenance-due`
+}
+
+/**
+ * @summary Members who haven't paid maintenance this month
+ */
+export const getMaintenanceDue = async (params?: GetMaintenanceDueParams, options?: RequestInit): Promise<MaintenanceDueReport> => {
+
+  return customFetch<MaintenanceDueReport>(getGetMaintenanceDueUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMaintenanceDueQueryKey = (params?: GetMaintenanceDueParams,) => {
+    return [
+    `/api/members/maintenance-due`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMaintenanceDueQueryOptions = <TData = Awaited<ReturnType<typeof getMaintenanceDue>>, TError = ErrorType<unknown>>(params?: GetMaintenanceDueParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMaintenanceDue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMaintenanceDueQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMaintenanceDue>>> = ({ signal }) => getMaintenanceDue(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMaintenanceDue>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMaintenanceDueQueryResult = NonNullable<Awaited<ReturnType<typeof getMaintenanceDue>>>
+export type GetMaintenanceDueQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Members who haven't paid maintenance this month
+ */
+
+export function useGetMaintenanceDue<TData = Awaited<ReturnType<typeof getMaintenanceDue>>, TError = ErrorType<unknown>>(
+ params?: GetMaintenanceDueParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMaintenanceDue>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMaintenanceDueQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetMemberUrl = (id: number,) => {
 

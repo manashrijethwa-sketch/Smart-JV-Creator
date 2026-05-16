@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { db, membersTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { db, membersTable, transactionsTable } from "@workspace/db";
+import { eq, and, gte, lt, isNotNull } from "drizzle-orm";
 import {
   CreateMemberBody,
   UpdateMemberBody,
@@ -45,6 +45,80 @@ router.post("/members", requireAuth, async (req, res): Promise<void> => {
   res.status(201).json({
     ...member,
     maintenanceAmount: member.maintenanceAmount ? parseFloat(member.maintenanceAmount) : null,
+  });
+});
+
+router.get("/members/maintenance-due", requireAuth, async (req, res): Promise<void> => {
+  const now = new Date();
+  const rawMonth = typeof req.query.month === "string" ? req.query.month : null;
+  const yearMonth = rawMonth ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+  const monthStart = `${yearMonth}-01`;
+  // First day of next month
+  const [y, m] = yearMonth.split("-").map(Number);
+  const nextYear = m === 12 ? y + 1 : y;
+  const nextMonth = m === 12 ? 1 : m + 1;
+  const monthEnd = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01`;
+
+  // All members that have a maintenanceAmount set
+  const members = await db
+    .select()
+    .from(membersTable)
+    .where(isNotNull(membersTable.maintenanceAmount))
+    .orderBy(membersTable.flatNo);
+
+  // Credit transactions linked to members in the selected month
+  const credits = await db
+    .select({
+      memberId: transactionsTable.memberId,
+      total: transactionsTable.amount,
+    })
+    .from(transactionsTable)
+    .where(
+      and(
+        eq(transactionsTable.type, "credit"),
+        gte(transactionsTable.date, monthStart),
+        lt(transactionsTable.date, monthEnd),
+        isNotNull(transactionsTable.memberId),
+      ),
+    );
+
+  // Sum credits per member
+  const paidMap = new Map<number, number>();
+  for (const c of credits) {
+    if (c.memberId == null) continue;
+    paidMap.set(c.memberId, (paidMap.get(c.memberId) ?? 0) + parseFloat(c.total));
+  }
+
+  const result = members.map((m) => {
+    const due = parseFloat(m.maintenanceAmount!);
+    const paid = paidMap.get(m.id) ?? 0;
+    return {
+      id: m.id,
+      name: m.name,
+      flatNo: m.flatNo,
+      phone: m.phone ?? null,
+      email: m.email ?? null,
+      maintenanceAmount: due,
+      paid: paid >= due,
+      amountPaid: paid,
+      amountDue: Math.max(0, due - paid),
+    };
+  });
+
+  const totalExpected = result.reduce((s, r) => s + r.maintenanceAmount, 0);
+  const totalCollected = result.reduce((s, r) => s + r.amountPaid, 0);
+  const paidCount = result.filter((r) => r.paid).length;
+
+  res.json({
+    month: yearMonth,
+    totalMembers: result.length,
+    paidCount,
+    dueCount: result.length - paidCount,
+    totalExpected,
+    totalCollected,
+    totalDue: totalExpected - totalCollected,
+    members: result,
   });
 });
 

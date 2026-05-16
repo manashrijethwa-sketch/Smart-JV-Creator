@@ -114,6 +114,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/Member"
 
+  /members/maintenance-due:
+    get:
+      operationId: getMaintenanceDue
+      tags: [members]
+      summary: Members who haven't paid maintenance this month
+      parameters:
+        - name: month
+          in: query
+          description: "Month in YYYY-MM format (defaults to current month)"
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Maintenance due report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaintenanceDueReport"
+
   /members/{id}:
     get:
       operationId: getMember
@@ -634,6 +654,52 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/BankStatementRow"
+
+    MaintenanceDueMember:
+      type: object
+      required: [id, name, flatNo, maintenanceAmount, paid, amountPaid, amountDue]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        flatNo:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        maintenanceAmount:
+          type: number
+        paid:
+          type: boolean
+        amountPaid:
+          type: number
+        amountDue:
+          type: number
+
+    MaintenanceDueReport:
+      type: object
+      required: [month, totalMembers, paidCount, dueCount, totalExpected, totalCollected, totalDue, members]
+      properties:
+        month:
+          type: string
+        totalMembers:
+          type: integer
+        paidCount:
+          type: integer
+        dueCount:
+          type: integer
+        totalExpected:
+          type: number
+        totalCollected:
+          type: number
+        totalDue:
+          type: number
+        members:
+          type: array
+          items:
+            $ref: "#/components/schemas/MaintenanceDueMember"
 
     MonthlyTrend:
       type: object

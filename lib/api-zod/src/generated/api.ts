@@ -80,6 +80,35 @@ export const CreateMemberBody = zod.object({
 
 
 /**
+ * @summary Members who haven't paid maintenance this month
+ */
+export const GetMaintenanceDueQueryParams = zod.object({
+  "month": zod.coerce.string().optional().describe('Month in YYYY-MM format (defaults to current month)')
+})
+
+export const GetMaintenanceDueResponse = zod.object({
+  "month": zod.string(),
+  "totalMembers": zod.number(),
+  "paidCount": zod.number(),
+  "dueCount": zod.number(),
+  "totalExpected": zod.number(),
+  "totalCollected": zod.number(),
+  "totalDue": zod.number(),
+  "members": zod.array(zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "flatNo": zod.string(),
+  "phone": zod.string().nullish(),
+  "email": zod.string().nullish(),
+  "maintenanceAmount": zod.number(),
+  "paid": zod.boolean(),
+  "amountPaid": zod.number(),
+  "amountDue": zod.number()
+}))
+})
+
+
+/**
  * @summary Get a member
  */
 export const GetMemberParams = zod.object({
