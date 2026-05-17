@@ -7,6 +7,7 @@ import journalVouchersRouter from "./journal-vouchers";
 import dashboardRouter from "./dashboard";
 import uploadRouter from "./upload";
 import importWorkflowRouter from "./import-workflow";
+import narrationMappingsRouter from "./narration-mappings";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(journalVouchersRouter);
 router.use(dashboardRouter);
 router.use(uploadRouter);
 router.use(importWorkflowRouter);
+router.use(narrationMappingsRouter);
 
 export default router;
